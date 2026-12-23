@@ -1,0 +1,14 @@
+{
+  "session_id": "test-session",
+  "cwd": "__PROJECT__",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "cd modules/s3-bucket && tofu apply"
+  },
+  "_test": {
+    "stderr_contains": [
+      "[hook 01]"
+    ]
+  }
+}
