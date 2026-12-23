@@ -183,7 +183,12 @@ analyse() {
       ' ' | $'\t' | '>') end_word ;;
       '<')
         end_word
-        if [ "${s:i+1:1}" = '<' ] && [ "${s:i+2:1}" != '<' ]; then
+        # Here-string: not a here-document.
+        if [ "${s:i+1:2}" = '<<' ]; then
+          i=$((i + 3))
+          continue
+        fi
+        if [ "${s:i+1:1}" = '<' ]; then
           # Here-document: remember the delimiter, read the body at end of line.
           j=$((i + 2))
           while [ "$j" -lt "$n" ]; do
