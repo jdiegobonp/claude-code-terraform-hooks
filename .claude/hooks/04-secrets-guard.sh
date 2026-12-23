@@ -37,9 +37,10 @@ tfvars_has_secrets() {
 }
 
 check_path() {
-  local path=$1 name
-  name=$(printf '%s' "${path##*/}" | tr '[:upper:]' '[:lower:]')
-  case "$path" in
+  local path=$1 name lower
+  lower=$(printf '%s' "$path" | tr '[:upper:]' '[:lower:]')
+  name=${lower##*/}
+  case "$lower" in
     */.aws/credentials | .aws/credentials) block "AWS credentials must not be read. Use 'aws sts get-caller-identity' to see who you are." ;;
     /proc/*/environ) block "Dumping the process environment can expose secrets." ;;
   esac

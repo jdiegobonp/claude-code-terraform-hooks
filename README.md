@@ -88,7 +88,10 @@ Addresses that may be deleted or replaced go in
   `echo "tofu apply" | sh`, or containers running Terraform.
 - Hook 03 only watches the file tools. A shell command (`sed -i`, `>`) can still change a control
   file, including `.claude/settings.json`. Review diffs of those paths.
-- Hook 04 does not catch other interpreters, encoded paths or copied files.
+- Hook 04 does not catch other interpreters, encoded paths, globs (`cat .en*`), `echo $SECRET`,
+  copied files, or the `Grep` tool.
+- Hooks 02 and 04 look at the path as written; a symlink with another name gets through hook 02.
+- Hook 07 checks environment variables, not `endpoints` blocks inside a provider.
 - Hook 06 forces one retry, then lets the agent stop with a warning.
 - Hook 10 records successful calls only; blocked and failed calls are not logged.
   Redaction is best effort.

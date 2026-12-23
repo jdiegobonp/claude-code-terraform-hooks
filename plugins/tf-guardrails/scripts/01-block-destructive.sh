@@ -7,6 +7,8 @@
 # pass. Text is analysed only where a shell would execute it.
 set -euo pipefail
 export LC_ALL=C
+# macOS ignores case in file names, so "TOFU apply" runs tofu there.
+shopt -s nocasematch
 
 finished=0
 # Fail closed: any internal error must block, and only exit 2 blocks.
@@ -60,6 +62,9 @@ check_segment() { # the words of one simple command
     sudo | doas | env | command | exec | nohup | nice | time | timeout | xargs | stdbuf | setsid | find | aws-vault | mise | direnv | chamber)
       shift
       while [ $# -gt 0 ]; do
+        case "$cmd:${1##*/}:$#" in
+          xargs:tofu:1 | xargs:terraform:1) block "xargs would pass a subcommand to '${1##*/}'. Use a make target." ;;
+        esac
         case "${1##*/}" in
           tofu | terraform | bash | sh | zsh | dash | eval) check_segment "$@"; return 0 ;;
         esac
@@ -73,6 +78,10 @@ check_segment() { # the words of one simple command
     bash | sh | zsh | dash)
       shift
       for word in "$@"; do
+        # A word with spaces is a -c script or a here-string.
+        if [ "$flag_c" = 0 ]; then
+          case "$word" in *[[:space:]]*) analyse "$word" ;; esac
+        fi
         if [ "$flag_c" = 1 ]; then
           analyse "$word"
           return 0
@@ -147,6 +156,9 @@ analyse() {
       analyse "$inner"
       has=1 i=$j
       continue
+    fi
+    if [ "$c" = '$' ] && [ -z "$quote" ]; then
+      case "${s:i+1:1}" in "'" | '"') i=$((i + 1)); continue ;; esac
     fi
     if [ "$c" = '`' ]; then
       inner=${s:i+1}
