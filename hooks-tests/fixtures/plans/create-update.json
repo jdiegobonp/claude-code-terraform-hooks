@@ -1,0 +1,66 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.13.13",
+  "resource_changes": [
+    {
+      "address": "aws_s3_bucket.this",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "this",
+      "provider_name": "registry.opentofu.org/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "bucket": "example",
+          "tags": {
+            "Environment": "dev",
+            "Owner": "platform"
+          }
+        }
+      }
+    },
+    {
+      "address": "aws_s3_bucket.logs",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "logs",
+      "provider_name": "registry.opentofu.org/hashicorp/aws",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": null,
+        "after": {
+          "bucket": "example",
+          "tags": {
+            "Environment": "dev",
+            "Owner": "platform"
+          }
+        }
+      }
+    },
+    {
+      "address": "aws_s3_bucket.same",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "same",
+      "provider_name": "registry.opentofu.org/hashicorp/aws",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": null,
+        "after": {
+          "bucket": "example",
+          "tags": {
+            "Environment": "dev",
+            "Owner": "platform"
+          }
+        }
+      }
+    }
+  ]
+}

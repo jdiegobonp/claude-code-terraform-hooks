@@ -1,0 +1,14 @@
+{
+  "session_id": "test-session",
+  "cwd": "__PROJECT__",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "make plan-check"
+  },
+  "_test": {
+    "args": [
+      "hooks-tests/fixtures/plans/create-update.json"
+    ]
+  }
+}
