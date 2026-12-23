@@ -108,5 +108,5 @@ check: $(CHECK_TARGETS) ## Everything, cheapest first
 
 package-plugin: ## Copy the hook scripts into the plugin
 	@mkdir -p plugins/tf-guardrails/scripts
-	@rm -f plugins/tf-guardrails/scripts/*.sh
-	@cp .claude/hooks/*.sh plugins/tf-guardrails/scripts/
+	@rm -rf plugins/tf-guardrails/scripts && mkdir -p plugins/tf-guardrails/scripts
+	@cp -R .claude/hooks/. plugins/tf-guardrails/scripts/

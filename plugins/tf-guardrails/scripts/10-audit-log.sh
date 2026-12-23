@@ -15,9 +15,11 @@ line=$(jq -c '
     gsub("-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)"; "[REDACTED]")
     | gsub("(AKIA|ASIA)[0-9A-Z]{16}"; "[REDACTED]")
     | gsub("(gh[pousr]_|github_pat_|sk-|xox[abprs]-)[A-Za-z0-9_-]{16,}"; "[REDACTED]")
-    | gsub("(?<k>[Bb]earer\\s+)[A-Za-z0-9._~+/=-]+"; "\(.k)[REDACTED]")
-    | gsub("(?<k>(password|passwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|session[_-]?token)[A-Za-z0-9_-]*[\"\u0027]?\\s*[=:]\\s*)(\"[^\"]*\"|\u0027[^\u0027]*\u0027|[^\\s\"\u0027;&|]+)"; "\(.k)[REDACTED]"; "i")
-    | gsub("(?<k>--(password|token|secret)\\s+)\\S+"; "\(.k)[REDACTED]"; "i")
+    | gsub("(?<k>([Bb]earer|[Bb]asic)\\s+)[A-Za-z0-9._~+/=-]{6,}"; "\(.k)[REDACTED]")
+    | gsub("(?<k>(password|passwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|session[_-]?token)[A-Za-z0-9_-]*(\\\\?[\"\u0027])?\\s*[=:]\\s*)(\\\\\"[^\"\\\\]*\\\\\"|\"[^\"]*\"|\u0027[^\u0027]*\u0027|[^\\s\"\u0027;&|\\\\]+)"; "\(.k)[REDACTED]"; "i")
+    | gsub("(?<k>aws_(secret_access_key|session_token|access_key_id)\\s+)[^\\s;&|]+"; "\(.k)[REDACTED]"; "i")
+    | gsub("(?<k>--[a-z-]*(password|token|secret|key)\\s+)[^\\s-]\\S*"; "\(.k)[REDACTED]"; "i")
+    | gsub("(?<k>(\\s-u|--user)\\s+[^\\s:]+:)\\S+"; "\(.k)[REDACTED]")
     | gsub("(?<k>://[^/:@\\s]+:)[^@/\\s]+@"; "\(.k)[REDACTED]@");
   {
     timestamp: (now | todate),

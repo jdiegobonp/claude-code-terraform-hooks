@@ -54,8 +54,9 @@ Before and after examples: [docs/hook-map.md](docs/hook-map.md). Settings:
 ## Requirements
 
 - Claude Code 2.1.314 or later (`onFailure`, and `Bash` matchers covering Monitor commands).
-- bash 3.2+, make, jq.
-- For `make check`: OpenTofu (or `TF=terraform`), tflint, trivy, conftest, terraform-docs.
+- bash 3.2+, awk, make, jq.
+- For `make check`: OpenTofu 1.8+ (or Terraform 1.8+ with `TF=terraform`), tflint, trivy,
+  conftest, terraform-docs.
 - For `make test-local`: `curl`, and either Docker or an installed `aws-emulator`.
   `EMULATOR=localstack` needs Docker and `LOCALSTACK_AUTH_TOKEN`.
 - Versions used to build this repository: [docs/tooling.md](docs/tooling.md).
@@ -87,17 +88,20 @@ Addresses that may be deleted or replaced go in
 
 - **Hooks are not a security boundary.** They match patterns. Give the agent read-only, short-lived
   IAM credentials.
-- Hook 01 does not follow shell variables (`$TF apply`), aliases, scripts, `make` overrides,
+- Hook 01 does not follow shell variables (`$TF apply`), aliases, functions, script files, names
+  built at run time (`$(printf to)fu`), wrappers it does not know, `make` overrides,
   `echo "tofu apply" | sh`, or containers running Terraform.
 - Hook 03 only watches the file tools. A shell command (`sed -i`, `>`) can still change a control
   file, including `.claude/settings.json`. Review diffs of those paths.
 - Hook 04 does not catch other interpreters, encoded paths, globs (`cat .en*`), `echo $SECRET`,
-  copied files, or the `Grep` tool.
+  copied files, variables, searching a whole directory (`grep -r SECRET .`) or the `Grep` tool.
+  `.env.example`, `.env.sample`, `.env.template` and `.env.dist` are readable on purpose.
 - Hooks 02 and 04 look at the path as written; a symlink with another name gets through hook 02.
 - Hook 07 checks environment variables, not `endpoints` blocks inside a provider.
 - Hook 06 forces one retry, then lets the agent stop with a warning.
 - Hook 10 records successful calls only; blocked and failed calls are not logged.
-  Redaction is best effort.
+  Redaction covers common forms only (AWS keys, `key=value`, `--token value`, `Authorization`,
+  `-u user:password`, URLs); do not put secrets on the command line.
 - **Emulator green is not AWS green.** AWS Emulator does not evaluate IAM policies like AWS does, and
   fidelity varies by service.
 - The LocalStack path was not tested end to end; see [docs/verified-facts.md](docs/verified-facts.md).

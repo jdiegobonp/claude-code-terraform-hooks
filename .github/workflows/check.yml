@@ -57,7 +57,7 @@ jobs:
         run: make test-hooks
 
       - name: ShellCheck
-        run: shellcheck .claude/hooks/*.sh scripts/*.sh hooks-tests/run.sh hooks-tests/fixtures/*/aws
+        run: shellcheck .claude/hooks/*.sh .claude/hooks/lib/*.sh scripts/*.sh hooks-tests/run.sh hooks-tests/fixtures/*/aws
 
       - name: make check
         run: make check
