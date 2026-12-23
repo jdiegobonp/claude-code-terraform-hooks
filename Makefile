@@ -100,6 +100,8 @@ plan-check: ## Fail on unapproved deletes or policy violations in PLAN_JSON
 test-hooks: ## Run the hook test cases
 	$(call need,jq,Install jq.)
 	@./hooks-tests/run.sh
+	@[ ! -d plugins/tf-guardrails/scripts ] || diff -r .claude/hooks plugins/tf-guardrails/scripts >/dev/null || \
+	  { echo "ERROR: plugin scripts are stale. Run 'make package-plugin'." >&2; exit 1; }
 
 check: $(CHECK_TARGETS) ## Everything, cheapest first
 	@echo "check: OK"

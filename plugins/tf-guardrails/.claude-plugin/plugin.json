@@ -1,0 +1,9 @@
+{
+  "name": "tf-guardrails",
+  "version": "0.1.0",
+  "description": "Deterministic guardrail hooks for AI-assisted Terraform and OpenTofu work.",
+  "author": {
+    "name": "Juan Diego Bonilla"
+  },
+  "license": "MIT"
+}
