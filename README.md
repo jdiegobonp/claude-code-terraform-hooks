@@ -60,6 +60,9 @@ Before and after examples: [docs/hook-map.md](docs/hook-map.md). Settings:
   `EMULATOR=localstack` needs Docker and `LOCALSTACK_AUTH_TOKEN`.
 - Versions used to build this repository: [docs/tooling.md](docs/tooling.md).
 
+The committed lock file is for OpenTofu. Running with `TF=terraform` rewrites
+`.terraform.lock.hcl`; do not commit that change unless you switch tools.
+
 ## Emulator tests
 
 `make test-local` starts [AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html)
