@@ -1,0 +1,18 @@
+{
+  "session_id": "test-session",
+  "cwd": "__PROJECT__",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Write",
+  "tool_input": {
+    "file_path": "__PROJECT__/main.tf",
+    "content": "CONTENT-MUST-NOT-BE-LOGGED"
+  },
+  "_test": {
+    "log_contains": [
+      "\"file_path\":"
+    ],
+    "log_absent": [
+      "CONTENT-MUST-NOT-BE-LOGGED"
+    ]
+  }
+}

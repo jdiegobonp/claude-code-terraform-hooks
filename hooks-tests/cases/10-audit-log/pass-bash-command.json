@@ -1,0 +1,18 @@
+{
+  "session_id": "test-session",
+  "cwd": "__PROJECT__",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "make check"
+  },
+  "_test": {
+    "log_contains": [
+      "\"command\":\"make check\"",
+      "\"session_id\":\"test-session\"",
+      "\"tool_name\":\"Bash\"",
+      "\"timestamp\":\"",
+      "\"cwd\":\""
+    ]
+  }
+}

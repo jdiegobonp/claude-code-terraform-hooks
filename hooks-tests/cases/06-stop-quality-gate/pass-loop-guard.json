@@ -1,0 +1,16 @@
+{
+  "session_id": "test-session",
+  "cwd": "__PROJECT__",
+  "hook_event_name": "Stop",
+  "stop_hook_active": true,
+  "last_assistant_message": "Done.",
+  "_test": {
+    "project": "make-check-fail",
+    "stdout_contains": [
+      "systemMessage"
+    ],
+    "stderr_contains": [
+      "still fails"
+    ]
+  }
+}

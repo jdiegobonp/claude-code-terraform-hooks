@@ -1,0 +1,19 @@
+{
+  "session_id": "test-session",
+  "cwd": "__PROJECT__",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG aws s3 ls"
+  },
+  "_test": {
+    "log_contains": [
+      "[REDACTED]",
+      "aws s3 ls"
+    ],
+    "log_absent": [
+      "AKIAIOSFODNN7EXAMPLE",
+      "wJalrXUtnFEMI"
+    ]
+  }
+}

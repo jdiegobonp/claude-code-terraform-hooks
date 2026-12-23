@@ -1,0 +1,16 @@
+{
+  "session_id": "test-session",
+  "cwd": "__PROJECT__",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Edit",
+  "tool_input": {
+    "file_path": "__PROJECT__/tests/unit/a.tftest.hcl"
+  },
+  "_test": {
+    "project": "make-validate-fail",
+    "stderr_contains": [
+      "make validate",
+      "Unsupported argument"
+    ]
+  }
+}
