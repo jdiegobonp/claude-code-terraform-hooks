@@ -91,6 +91,7 @@ run_case() {
   if [ "$verbose" = 1 ]; then
     sed 's/^/          stdout| /' "$tmp/stdout"
     sed 's/^/          stderr| /' "$tmp/stderr"
+    sed 's/^/          log   | /' "$tmp/log"
   fi
 }
 

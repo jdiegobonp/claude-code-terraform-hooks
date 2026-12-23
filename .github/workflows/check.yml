@@ -1,0 +1,63 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  TFLINT_VERSION: "0.61.0"
+  TRIVY_VERSION: "0.69.3"
+  CONFTEST_VERSION: "0.71.1"
+  TERRAFORM_DOCS_VERSION: "0.22.0"
+  SHELLCHECK_VERSION: "0.12.0"
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_version: "1.13.13"
+          tofu_wrapper: false
+
+      - name: Install tools
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin" && cd "$RUNNER_TEMP"
+          gh=https://github.com
+          curl -fsSLo tflint.zip "$gh/terraform-linters/tflint/releases/download/v$TFLINT_VERSION/tflint_linux_amd64.zip"
+          unzip -o tflint.zip -d "$bin"
+          curl -fsSL "$gh/aquasecurity/trivy/releases/download/v$TRIVY_VERSION/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" | tar -xz -C "$bin" trivy
+          curl -fsSL "$gh/open-policy-agent/conftest/releases/download/v$CONFTEST_VERSION/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz" | tar -xz -C "$bin" conftest
+          curl -fsSL "$gh/terraform-docs/terraform-docs/releases/download/v$TERRAFORM_DOCS_VERSION/terraform-docs-v$TERRAFORM_DOCS_VERSION-linux-amd64.tar.gz" | tar -xz -C "$bin" terraform-docs
+          curl -fsSL "$gh/koalaman/shellcheck/releases/download/v$SHELLCHECK_VERSION/shellcheck-v$SHELLCHECK_VERSION.linux.x86_64.tar.gz" | tar -xz --strip-components=1 -C "$bin" "shellcheck-v$SHELLCHECK_VERSION/shellcheck"
+          echo "$bin" >>"$GITHUB_PATH"
+
+      # https://docs.aws.amazon.com/emulator/latest/userguide/getting-started-linux.html
+      - name: Install AWS Emulator
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          base=https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS/latest
+          curl -fsSLO "$base/aws-emulator_amd64.deb"
+          curl -fsSLO "$base/aws-emulator_amd64.deb.sig"
+          curl -fsSL https://downloads.aws.com/keys/gpg/current.asc | gpg --import
+          status=$(gpg --status-fd 1 --verify aws-emulator_amd64.deb.sig aws-emulator_amd64.deb)
+          grep -q "VALIDSIG.*98BCF336A3BE53B734E967C52E5BF49BD940F624" <<<"$status"
+          sudo apt-get install -y ./aws-emulator_amd64.deb
+
+      - name: Hook tests
+        run: make test-hooks
+
+      - name: ShellCheck
+        run: shellcheck .claude/hooks/*.sh scripts/*.sh hooks-tests/run.sh hooks-tests/fixtures/*/aws
+
+      - name: make check
+        run: make check
