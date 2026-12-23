@@ -1,0 +1,18 @@
+{
+  "session_id": "test-session",
+  "cwd": "__PROJECT__",
+  "hook_event_name": "SessionStart",
+  "source": "startup",
+  "_test": {
+    "project": "make-help",
+    "bin": "aws-dev",
+    "stdout_contains": [
+      "IaC tool:",
+      "make check before finishing",
+      "check           Everything"
+    ],
+    "stdout_absent": [
+      "PRODUCTION"
+    ]
+  }
+}
