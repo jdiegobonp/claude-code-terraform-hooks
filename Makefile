@@ -71,8 +71,8 @@ ifeq ($(SKIP_EMULATOR),1)
 else
 	$(call need,$(TF),Install OpenTofu or run with TF=terraform.)
 	@set -e; \
-	trap './scripts/emulator-stop.sh' EXIT; \
 	./scripts/emulator-start.sh; \
+	trap './scripts/emulator-stop.sh' EXIT; \
 	. ./.emulator.env; \
 	./.claude/hooks/07-emulator-guard.sh </dev/null; \
 	for d in $(MODULES); do \
