@@ -89,7 +89,7 @@ Addresses that may be deleted or replaced go in
 - **Hooks are not a security boundary.** They match patterns. Give the agent read-only, short-lived
   IAM credentials.
 - Hook 01 does not follow shell variables (`$TF apply`), aliases, functions, script files, names
-  built at run time (`$(printf to)fu`), wrappers it does not know, `make` overrides,
+  built at run time (`$(printf to)fu`, numeric escapes such as `$'\x74ofu'`), wrappers it does not know, `make` overrides,
   `echo "tofu apply" | sh`, or containers running Terraform.
 - Hook 03 only watches the file tools. A shell command (`sed -i`, `>`) can still change a control
   file, including `.claude/settings.json`. Review diffs of those paths.

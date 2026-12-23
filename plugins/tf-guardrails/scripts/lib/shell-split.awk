@@ -127,7 +127,15 @@ function scan(term,    words, nw, w, has, depth, quote, c, d, run, inner, from, 
       I += 2; has = 1
       while (I <= N) {
         c = substr(S, I, 1)
-        if (c == "\\") { w = w substr(S, I + 1, 1); I += 2; continue }
+        if (c == "\\") {
+          c = substr(S, I + 1, 1)
+          if (c == "n") c = "\n"
+          else if (c == "t") c = "\t"
+          else if (c == "r") c = "\r"
+          w = w c
+          I += 2
+          continue
+        }
         I++
         if (c == SQ) break
         w = w c

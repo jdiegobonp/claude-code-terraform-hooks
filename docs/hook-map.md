@@ -157,5 +157,5 @@ AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDE
 **After** — the line written to `.claude/audit/audit.jsonl` (exit 0):
 
 ```
-{"timestamp":"2026-12-23T01:00:21Z","session_id":"test-session","tool_name":"Bash","command":"AWS_ACCESS_KEY_ID=[REDACTED] AWS_SECRET_ACCESS_KEY=[REDACTED] aws s3 ls","cwd":"<project>"}
+{"timestamp":"2026-12-23T01:07:16Z","session_id":"test-session","tool_name":"Bash","command":"AWS_ACCESS_KEY_ID=[REDACTED] AWS_SECRET_ACCESS_KEY=[REDACTED] aws s3 ls","cwd":"<project>"}
 ```
