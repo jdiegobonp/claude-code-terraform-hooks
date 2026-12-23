@@ -66,6 +66,7 @@ function heredocs(    k, l, t, first, after, p, last) {
       # An unquoted delimiter means substitutions in the body are executed.
       for (p = I; p < last; p++) {
         t = substr(S, p, 2)
+        if (substr(t, 1, 1) == "\\") { p++; continue }
         if (t == "$(" && substr(S, p + 2, 1) != "(") { I = p + 2; np_save = np; np = 0; scan(")"); np = np_save; p = I - 1 }
         else if (substr(t, 1, 1) == "`") { I = p + 1; np_save = np; np = 0; scan("`"); np = np_save; p = I - 1 }
       }
@@ -73,6 +74,13 @@ function heredocs(    k, l, t, first, after, p, last) {
     I = after
   }
   np = 0
+}
+
+# Only reserved words so far, so "((" starts arithmetic rather than a subshell.
+function at_command_start(words, nw,    k) {
+  for (k = 1; k <= nw; k++)
+    if (words[k] !~ /^(if|then|else|elif|while|until|do|for|!|\{|time)$/) return 0
+  return 1
 }
 
 function scan(term,    words, nw, w, has, depth, quote, c, d, run, inner, from, redirect, here, delim, quoted, strip, k, out, m, part) {
@@ -114,7 +122,19 @@ function scan(term,    words, nw, w, has, depth, quote, c, d, run, inner, from, 
       I++
       continue
     }
-    if (c == "$" && (d == SQ || d == "\"")) { I++; continue }
+    if (c == "$" && d == SQ) {
+      # ANSI-C quoting: a backslash escapes the next character, even a quote.
+      I += 2; has = 1
+      while (I <= N) {
+        c = substr(S, I, 1)
+        if (c == "\\") { w = w substr(S, I + 1, 1); I += 2; continue }
+        I++
+        if (c == SQ) break
+        w = w c
+      }
+      continue
+    }
+    if (c == "$" && d == "\"") { I++; continue }
     if (c == SQ || c == "\"") { quote = c; has = 1; I++; continue }
 
     # Everything below ends the current word.
@@ -169,7 +189,7 @@ function scan(term,    words, nw, w, has, depth, quote, c, d, run, inner, from, 
     if (c == "&" && d == ">") { I++; continue }
 
     # A command separator.
-    if (c == "(" && d == "(" && nw == 0) { skip_parens(); continue }
+    if (c == "(" && d == "(" && at_command_start(words, nw)) { skip_parens(); continue }
     if (nw > 0) {
       out = words[1]
       for (k = 2; k <= nw; k++) out = out US words[k]

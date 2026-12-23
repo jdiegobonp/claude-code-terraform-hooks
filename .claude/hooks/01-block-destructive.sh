@@ -7,8 +7,6 @@
 # pass. Text is analysed only where a shell would execute it.
 set -euo pipefail
 export LC_ALL=C
-# The walker matches names case-insensitively, as macOS does.
-shopt -s nocasematch
 
 finished=0
 # Fail closed: any internal error must block, and only exit 2 blocks.
@@ -72,7 +70,7 @@ command=$(jq -r '.tool_input.command // empty')
 
 # Cheap exit for the common case, ignoring quoting tricks such as to"fu".
 # (bash 3.2 pattern substitution is far too slow for long commands; use tr.)
-plain=$(printf '%s' "$command" | tr -d "\"'\\\\")
+plain=$(printf '%s' "$command" | tr -d "\"'\\\\" | tr '[:upper:]' '[:lower:]')
 case "$plain" in
   *tofu* | *terraform*) walk "$command" ;;
 esac

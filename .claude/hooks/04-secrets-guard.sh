@@ -26,7 +26,7 @@ block() {
 
 command -v jq >/dev/null 2>&1 || block "jq is required by the guard hooks. Ask the user to install it."
 input=$(cat)
-in_aws_dir=0 seen_sensitive=0 fed_reader=0
+in_aws_dir=0 seen_sensitive=0 fed_reader=0 may_name_secrets=0
 tool=$(printf '%s' "$input" | jq -r '.tool_name // empty')
 cwd=$(printf '%s' "$input" | jq -r '.cwd // empty')
 
@@ -41,16 +41,20 @@ tfvars_has_secrets() {
 sensitive_name() { # path
   # Longer than any path: prose, and slow to trim in bash 3.2.
   [ ${#1} -le 4096 ] || return 1
-  local name=${1##*/}
+  local name=${1##*/} found=1
+  # File names are not case-sensitive on macOS.
+  shopt -s nocasematch
   case "$name" in
-    .env.example | .env.sample | .env.template | .env.dist) return 1 ;;
-    .env* | *.pem) return 0 ;;
+    .env.example | .env.sample | .env.template | .env.dist) ;;
+    .env* | *.pem) found=0 ;;
   esac
-  return 1
+  shopt -u nocasematch
+  return "$found"
 }
 
 check_path() {
   local path=$1 name=${1##*/}
+  shopt -s nocasematch
   case "$path" in
     */.aws/credentials | .aws/credentials) block "AWS credentials must not be read. Use 'aws sts get-caller-identity' to see who you are." ;;
     /proc/*/environ) block "Dumping the process environment can expose secrets." ;;
@@ -69,6 +73,7 @@ check_path() {
   if sensitive_name "$path"; then
     block "$path may hold secrets. Ask the user which variable names you need, not their values."
   fi
+  shopt -u nocasematch
 }
 
 # shellcheck disable=SC2329 # called by shell-walk.sh
@@ -76,12 +81,22 @@ on_input() { check_path "$1"; }
 
 # shellcheck disable=SC2329 # called by shell-walk.sh
 on_command() {
-  local cmd=$1 word skip_pattern=0 skip_next=0
+  local cmd=$1 word skip_pattern=0 skip_next=0 negated=0
   shift
-  # A sensitive name anywhere can be fed to a reader through xargs or find.
-  for word in "$@"; do
-    if sensitive_name "$word"; then seen_sensitive=1; fi
-  done
+  # A sensitive name anywhere can be fed to a reader through xargs or find,
+  # except one that find excludes (! -name, -not -name).
+  if [ "$may_name_secrets" = 1 ]; then
+    for word in "$@"; do
+      if [ "$cmd" = find ]; then
+        case "$word" in
+          '!' | -not) negated=1; continue ;;
+          -*) continue ;;
+        esac
+        if [ "$negated" = 1 ]; then negated=0; continue; fi
+      fi
+      if sensitive_name "$word"; then seen_sensitive=1; fi
+    done
+  fi
 
   case "$cmd" in
     printenv) block "printenv dumps environment values that may be secrets." ;;
@@ -141,7 +156,12 @@ on_command() {
 case "$tool" in
   Read) check_path "$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty')" ;;
   *)
-    walk "$(printf '%s' "$input" | jq -r '.tool_input.command // empty')"
+    command=$(printf '%s' "$input" | jq -r '.tool_input.command // empty')
+    # Checking every argument is slow in bash; skip it when nothing could match.
+    case "$(printf '%s' "$command" | tr -d "\"'\\\\" | tr '[:upper:]' '[:lower:]')" in
+      *.env* | *.pem*) may_name_secrets=1 ;;
+    esac
+    walk "$command"
     if [ "$seen_sensitive" = 1 ] && [ "$fed_reader" = 1 ]; then
       block "A reader is being fed a file that may hold secrets."
     fi

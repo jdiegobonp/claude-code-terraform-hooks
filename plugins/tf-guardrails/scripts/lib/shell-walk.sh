@@ -10,8 +10,7 @@ _walk_dir=${BASH_SOURCE[0]%/*}
 XARGS=0
 _line_shell=0
 _here=""
-# macOS ignores case in file names, so "TOFU apply" runs tofu there.
-shopt -s nocasematch
+# Options are case-sensitive (-e is not -E), so nocasematch stays off here.
 set -f
 
 walk() { # string
@@ -52,20 +51,23 @@ _walk_cmd() { # words of one simple command
   [ $# -gt 0 ] || return 0
   local cmd=${1##*/} takes="" skip=0
   shift
+  case "$cmd" in *[[:upper:]]*) cmd=$(printf '%s' "$cmd" | tr '[:upper:]' '[:lower:]') ;; esac
 
   case "$cmd" in
-    sudo | doas) takes=" -u -g -p -C -h -U -r -t -D " ;;
-    env) takes=" -u -C " ;;
-    nice) takes=" -n " ;;
-    timeout) takes=" -s -k " skip=1 ;;
-    flock) takes=" -w " skip=1 ;;
+    sudo | doas) takes=" -u -g -p -C -h -U -r -t -D --user --group --prompt --close-from --host --other-user --role --type --chdir " ;;
+    env) takes=" -u -C --unset --chdir " ;;
+    nice) takes=" -n --adjustment " ;;
+    timeout) takes=" -s -k --signal --kill-after " skip=1 ;;
+    stdbuf) takes=" -i -o -e --input --output --error " ;;
+    time) takes=" -o -f --output --format " ;;
+    flock) takes=" -w -E --timeout --conflict-exit-code " skip=1 ;;
     script) takes=" -t " skip=1 ;;
-    watch) takes=" -n " ;;
+    watch) takes=" -n --interval " ;;
     caffeinate) takes=" -t -w " ;;
-    ionice) takes=" -c -n -p " ;;
-    xargs) takes=" -I -n -L -P -s -E -d -a -J -R " ;;
+    ionice) takes=" -c -n -p --class --classdata --pid " ;;
+    xargs) takes=" -I -n -L -P -s -E -d -a -J -R --max-args --max-lines --max-procs --max-chars --arg-file --delimiter " ;;
     exec) takes=" -a " ;;
-    nohup | setsid | builtin | stdbuf | arch | time) ;;
+    nohup | setsid | builtin | arch) ;;
     command)
       case "${1:-}" in -v | -V) return 0 ;; esac
       ;;
@@ -119,8 +121,12 @@ _walk_cmd() { # words of one simple command
     case "$1" in
       --) shift; break ;;
       -S) if [ "$cmd" = env ] && [ $# -gt 1 ]; then walk "$2"; return 0; fi; shift ;;
-      -*)
+      --*)
         case "$takes" in *" $1 "*) shift ;; esac
+        [ $# -eq 0 ] || shift
+        ;;
+      -*)
+        if _option_needs_next "$1" "$takes"; then shift; fi
         [ $# -eq 0 ] || shift
         ;;
       [A-Za-z_]*=*) shift ;;
@@ -145,21 +151,39 @@ _walk_cmd() { # words of one simple command
   _walk_cmd "$@"
 }
 
+# In a group such as -Eu, the first letter that takes a value consumes the rest
+# of the word; only when it is last does the value come from the next word.
+_option_needs_next() { # -abc "takes list"
+  local letters=${1#-}
+  while [ -n "$letters" ]; do
+    case "$2" in
+      *" -${letters:0:1} "*) [ ${#letters} -eq 1 ]; return ;;
+    esac
+    letters=${letters:1}
+  done
+  return 1
+}
+
 _walk_shell() { # arguments of bash/sh/zsh
-  local flag=0
+  local flag=0 stdin=0
   while [ $# -gt 0 ]; do
     case "$1" in
       --) shift; break ;;
+      --rcfile | --init-file) shift ;;
       --*) ;;
-      -*c*) flag=1 ;;
-      -*) ;;
+      [-+]*)
+        case "$1" in -*c*) flag=1 ;; esac
+        case "$1" in -*s*) stdin=1 ;; esac
+        # -o and -O (also grouped, as in -euo) take a name.
+        case "$1" in *[oO]*) shift ;; esac
+        ;;
       *) break ;;
     esac
-    shift
+    [ $# -eq 0 ] || shift
   done
   if [ "$flag" = 1 ]; then
     [ $# -eq 0 ] || walk "$1"
-  elif [ $# -eq 0 ]; then
+  elif [ $# -eq 0 ] || [ "$stdin" = 1 ]; then
     # Reads its script from stdin: a here-string or here-document is code.
     _line_shell=1
     [ -z "$_here" ] || walk "$_here"
