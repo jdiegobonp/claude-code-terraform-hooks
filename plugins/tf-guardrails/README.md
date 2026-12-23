@@ -1,10 +1,10 @@
 # tf-guardrails
 
-The hooks of [ai-terraform-hooks](../../README.md) as a Claude Code plugin.
+The hooks of [claude-code-terraform-hooks](../../README.md) as a Claude Code plugin.
 
 ```
 /plugin marketplace add <path-or-owner/repo>
-/plugin install tf-guardrails@ai-terraform-hooks
+/plugin install tf-guardrails@claude-code-terraform-hooks
 ```
 
 - Hooks 05, 06 and 09 call `make` in your repository. Copy the `Makefile`, `.tflint.hcl`, `policy/`

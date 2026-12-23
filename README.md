@@ -1,4 +1,4 @@
-# ai-terraform-hooks
+# claude-code-terraform-hooks
 
 Ten Claude Code hooks for AI-assisted Terraform and OpenTofu work: guardrails that do not depend on
 the prompt. The agent proposes, deterministic code verifies, and a human approves what touches

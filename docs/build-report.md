@@ -27,7 +27,7 @@
 
 ## Not run
 
-- The GitHub Actions workflow (there is no remote yet).
+- The GitHub Actions workflow (first run is on the pull request).
 - LocalStack end to end (no valid license).
 - Installing the plugin from the marketplace.
 
@@ -62,6 +62,6 @@ Known limits are listed in the [README](../README.md#limits).
 Add the article link to the README first. Then:
 
 ```bash
-gh repo create ai-terraform-hooks --public --source=. --remote=origin
+gh repo create claude-code-terraform-hooks --public --source=. --remote=origin
 git push -u origin main
 ```

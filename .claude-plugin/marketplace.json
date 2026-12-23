@@ -1,5 +1,5 @@
 {
-  "name": "ai-terraform-hooks",
+  "name": "claude-code-terraform-hooks",
   "description": "Deterministic guardrail hooks for AI-assisted Terraform and OpenTofu work.",
   "owner": {
     "name": "Juan Diego Bonilla"
