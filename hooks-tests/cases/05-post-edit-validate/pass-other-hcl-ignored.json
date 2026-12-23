@@ -1,0 +1,12 @@
+{
+  "session_id": "test-session",
+  "cwd": "__PROJECT__",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Edit",
+  "tool_input": {
+    "file_path": "__PROJECT__/.tflint.hcl"
+  },
+  "_test": {
+    "project": "make-validate-fail"
+  }
+}

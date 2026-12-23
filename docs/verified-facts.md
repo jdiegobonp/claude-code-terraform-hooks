@@ -46,3 +46,12 @@ Checked on 2026-12-22. Items that could not be confirmed are marked `TODO(verify
 | Dummy credentials `test` / `test` | https://docs.localstack.cloud/aws/integrations/infrastructure-as-code/terraform/ |
 | Tag `2026.12.0` exists | https://hub.docker.com/r/localstack/localstack/tags |
 | `TODO(verify)`: LocalStack was never started here (no token available) | - |
+
+## Observed on this machine (2026-12-22)
+
+| Observation | How |
+|---|---|
+| The apply test passes against AWS Emulator in Docker on macOS with `s3_use_path_style` and `AWS_CA_BUNDLE` | `make test-local` |
+| The container is removed when a test fails | `make test-local` with a broken assertion |
+| The native `.deb` package and `scripts/emulator-start.sh` work on Ubuntu 24.04, and the hook tests pass there | Linux container |
+| LocalStack refuses to start without a valid license; the emulator tests were not run against it | `EMULATOR=localstack scripts/emulator-start.sh` |

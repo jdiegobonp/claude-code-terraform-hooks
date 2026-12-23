@@ -1,0 +1,20 @@
+{
+  "session_id": "test-session",
+  "cwd": "__PROJECT__",
+  "hook_event_name": "SessionStart",
+  "source": "startup",
+  "_test": {
+    "project": "make-help",
+    "bin": "aws-prod",
+    "env": {
+      "PROD_ACCOUNTS": "999999999999 111111111111"
+    },
+    "stdout_contains": [
+      "IaC tool:",
+      "make check before finishing",
+      "check           Everything",
+      "PRODUCTION account 111111111111",
+      "READ-ONLY"
+    ]
+  }
+}

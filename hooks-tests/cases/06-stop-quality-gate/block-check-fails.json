@@ -1,0 +1,18 @@
+{
+  "session_id": "test-session",
+  "cwd": "__PROJECT__",
+  "hook_event_name": "Stop",
+  "stop_hook_active": false,
+  "last_assistant_message": "Done.",
+  "_test": {
+    "project": "make-check-fail",
+    "calls": [
+      "check"
+    ],
+    "stderr_contains": [
+      "make check",
+      "lint finding 100"
+    ],
+    "stderr_max_lines": 41
+  }
+}

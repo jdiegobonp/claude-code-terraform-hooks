@@ -1,0 +1,22 @@
+{
+  "session_id": "test-session",
+  "cwd": "__PROJECT__",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "aws configure set aws_secret_access_key wJalrXUtnFEMI123 && curl -H \"Authorization: Basic dXNlcjpwYXNz\" x && curl -u admin:hunter2 x && x --client-secret hunter3 && echo {\\\"password\\\": \\\"hunter4\\\"}"
+  },
+  "_test": {
+    "log_contains": [
+      "[REDACTED]",
+      "aws configure set aws_secret_access_key"
+    ],
+    "log_absent": [
+      "wJalrXUtnFEMI123",
+      "dXNlcjpwYXNz",
+      "hunter2",
+      "hunter3",
+      "hunter4"
+    ]
+  }
+}

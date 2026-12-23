@@ -1,0 +1,10 @@
+{
+  "session_id": "test-session",
+  "cwd": "__PROJECT__",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Write",
+  "tool_input": {
+    "file_path": "__PROJECT__/Makefile",
+    "content": "CLAUDE_HOOK_ALLOW_CONTROL_EDITS=1"
+  }
+}

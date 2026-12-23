@@ -1,0 +1,4 @@
+# Resource addresses that may be deleted or replaced, one per line, exact match.
+# A human edits this file; the agent cannot (hook 03).
+# Example:
+#   module.logs.aws_s3_bucket.this
